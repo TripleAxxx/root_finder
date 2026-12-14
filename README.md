@@ -1,108 +1,143 @@
-# root_finder
+# Root Finder
 Solves algebraic and transcendental equations using the bisection method. Enter an equation, bracketing interval, and tolerance or iteration count to get an estimated root, iterations used, and error bound. Results are visualized with Matplotlib in Jupyter; Newton–Raphson and secant methods are in progress.
 
 
-A Python tool for finding roots of equations (values of x where f(x) = 0) with several numerical methods, and for visualising how each method closes in on the answer.
+A Python tool for approximating roots of equations—values of \(x\) where \(f(x)=0\)—using numerical methods. A Jupyter notebook visualizes the guesses each method makes as it approaches a root.
 
-Methods
-Method	Needs	Status
-Bisection	a bracket [a, b] where f changes sign	Done
-Newton-Raphson	a starting guess and the derivative f'(x)	In progress
-Secant	two starting guesses	In progress
+## Methods
 
+| Method | Starting input | Status |
+|---|---|---|
+| Bisection | A bracket \([a,b]\) where \(f\) changes sign | Complete |
+| Newton–Raphson | One initial guess and the derivative \(f'(x)\) | In progress |
+| Secant | Two initial guesses | In progress |
 
-The plan is to run all three on the same equation and compare how fast each one converges.
+The goal is to run all three methods on the same equation and compare how quickly they converge.
 
-What it does
-Takes an equation you type, e.g. x**3 - x - 2
-Takes the method's starting values (a bracket or guesses)
-Stops on a tolerance (how accurate) or after a set number of rounds
-Returns the estimated root and the rounds used
-Saves each run so a Jupyter notebook can plot it
-Setup
+## Features
+
+- Accepts an equation, such as `x**3 - x - 2`.
+- Takes the starting values required by the selected method.
+- Stops when it reaches a specified tolerance or iteration limit.
+- Reports the estimated root and the number of rounds used.
+- Saves run data so a Jupyter notebook can plot the results.
+
+## Setup
+
+Create and activate a virtual environment, then install the dependencies.
+
+**Windows PowerShell:**
+
+```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1        # Windows PowerShell
+.\.venv\Scripts\Activate.ps1
 pip install sympy numpy matplotlib ipykernel jupyter
-Run it
-In the terminal: python bisection.py, then answer the prompts.
-Open bisection.ipynb, select the .venv kernel, and run the cells in order.
-The notebook reads last_run.json (written by step 1) and draws the graphs.
+```
 
-Run step 1 again, then rerun the plot cells, to see a new equation.
 
-How each method works
-Bisection (done)
-Check that f(a) and f(b) have opposite signs. A continuous function must then cross zero between them.
-Find the midpoint c = (a + b) / 2.
-Compare the sign of f(a) with the sign of f(c):
-Opposite signs: the root is in the left half, so set b = c.
-Same sign: the root is in the right half, so set a = c.
-Repeat. Each round halves the interval.
+## Run
 
-If f(a) and f(b) have the same sign, the program stops, because there is no guaranteed root in that interval.
+1. Start the bisection program:
 
-After n rounds the error is at most (b - a) / 2^n, so the rounds needed for a tolerance are n ≥ log₂((b − a) / tol).
+   ```bash
+   python bisection.py
+   ```
 
-Newton-Raphson (in progress)
+   Enter the requested values when prompted.
 
-Start from a guess x₀. Draw the tangent line to the curve at that point and find where the tangent crosses zero. That crossing is the next guess:
+2. Open `bisection.ipynb`, select the `.venv` kernel, and run the notebook cells in order.
 
-x_(n+1) = x_n − f(x_n) / f'(x_n)
-f(x_n): the height of the curve at the current guess
-f'(x_n): the slope of the curve there
-Dividing height by slope gives how far to step to reach zero along the tangent
+The notebook reads `last_run.json`, which is written by the program, and plots the results. To plot a new run, run `bisection.py` again and rerun the plotting cells.
 
-It usually converges much faster than bisection, but it needs the derivative and fails if the slope is zero or the guess is poor.
+## How the Methods Work
 
-Secant (in progress)
+### Bisection — complete
 
-Like Newton-Raphson, but it replaces the derivative with the slope of the line through the last two guesses:
+Bisection requires a bracket \([a,b]\) where \(f(a)\) and \(f(b)\) have opposite signs. If \(f\) is continuous on the interval, this guarantees at least one root between \(a\) and \(b\).
 
-x_(n+1) = x_n − f(x_n) · (x_n − x_(n−1)) / (f(x_n) − f(x_(n−1)))
+Each round:
 
-It needs two starting guesses instead of a derivative.
+1. Find the midpoint: \(c=(a+b)/2\).
+2. Check the signs of \(f(a)\) and \(f(c)\).
+3. Keep the half-interval whose endpoints have opposite signs.
 
-Method comparison
-	Bisection	Newton-Raphson	Secant
-Starting input	bracket [a, b]	one guess	two guesses
-Needs derivative	No	Yes	No
-Guaranteed to converge	Yes, if the bracket is valid	No	No
-Speed	Slow, halves the error each round	Fast	Fast, slightly slower than Newton
-Reading the graphs
+The interval is halved each round. If \(f(a)\) and \(f(b)\) have the same sign, the program stops because the bracket does not guarantee a root.
 
-Graph 1: the curve with each guess. The blue line is f(x). The horizontal grey line is zero, where roots live. Each dot is the guess from one round, and the star is the final answer. Early dots sit far from the root and later dots crowd around it.
+After \(n\) rounds, the interval width is \((b-a)/2^n\), which gives a conservative bound on the root’s location. To make the interval no wider than a tolerance `tol`, choose:
 
-Graph 2: the guess in each round.
+\[
+n \ge \log_2\left(\frac{b-a}{\mathrm{tol}}\right)
+\]
 
-x-axis: round number. y-axis: the guess made in that round.
-The dashed line is the final estimated root.
-Dots above the dashed line were guesses that were too high, and dots below were too low.
-The line may zigzag at first and then flatten near the dashed line. This is convergence: the guesses are settling on the answer.
-Comparing methods: a method that flattens in fewer rounds converges faster.
-Tolerance and rounds
+### Newton–Raphson — in progress
 
-You can give a tolerance and let the program work out the rounds, or give the rounds and read off the error bound. For bisection:
+Newton–Raphson starts from a guess \(x_0\). At each round, it follows the tangent line at the current guess to estimate where that line crosses zero:
 
-You give	The program finds	Formula
-tolerance	rounds needed	n ≥ log₂((b − a) / tol)
-rounds	error bound	(b − a) / 2ⁿ
-Example (bisection)
-Input	Value
-f(x)	x**2 - 2
-a, b	1, 2
-tolerance	0.001
+\[
+x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}
+\]
 
-Expected: root ≈ 1.41455 in 10 rounds. The true root is √2 ≈ 1.41421. The answer is not exact. The methods guarantee the answer is close enough, not that it equals the true root.
+Here, \(f(x_n)\) is the function’s value at the current guess, and \(f'(x_n)\) is its slope. The method can converge quickly, but it requires a derivative and may fail if the slope is zero or the starting guess is unsuitable.
 
-Limitations
-Bisection needs a sign change and can't find a root where the curve only touches zero (e.g. x**2 at 0).
-If a bracket holds several roots, bisection finds one of them.
-Newton-Raphson and secant can diverge or jump to a different root from a poor starting guess.
-Equations are parsed with sympy. Only run it on input you trust.
-The notebook does not update live. Rerun the plot cells after each run.
-Roadmap
-[x] Bisection
-[ ] Newton-Raphson
-[ ] Secant method
-[ ] One notebook comparing all three on the same function
-[ ] Find a bracket automatically when none is given
+### Secant — in progress
+
+The secant method estimates the derivative using the line through the two most recent guesses:
+
+\[
+x_{n+1}
+=
+x_n -
+f(x_n)\frac{x_n-x_{n-1}}{f(x_n)-f(x_{n-1})}
+\]
+
+It uses two starting guesses and does not require a derivative. Like Newton–Raphson, it is not guaranteed to converge.
+
+## Comparing the Methods
+
+| Property | Bisection | Newton–Raphson | Secant |
+|---|---|---|---|
+| Starting input | Bracket \([a,b]\) | One guess | Two guesses |
+| Requires a derivative | No | Yes | No |
+| Convergence guarantee | Yes, if the bracket is valid and the function is continuous | No | No |
+| Typical speed | Steady; halves the interval each round | Often fast near a root | Often fast; may be slower than Newton–Raphson |
+
+## Reading the Graphs
+
+**Function plot:** The blue curve is \(f(x)\), and the horizontal grey line marks zero. Dots show the guesses made during the run; the star marks the final estimate. As guesses cluster near the root, the method is converging.
+
+**Guess-by-round plot:** The x-axis shows the round number, and the y-axis shows each guess. The dashed line marks the final estimated root. A method that settles near that line in fewer rounds converges faster for that run.
+
+## Tolerance and Iterations
+
+For bisection, you can specify a tolerance and calculate the required number of rounds, or specify the number of rounds and calculate an error bound.
+
+| You provide | You calculate | Formula |
+|---|---|---|
+| Tolerance | Rounds needed | \(n \ge \log_2((b-a)/\mathrm{tol})\) |
+| Rounds | Interval-width bound | \((b-a)/2^n\) |
+
+## Example: Bisection
+
+| Input | Value |
+|---|---|
+| \(f(x)\) | `x**2 - 2` |
+| \(a,b\) | `1, 2` |
+| Tolerance | `0.001` |
+
+Expected estimate: approximately `1.41455` after 10 rounds. The exact root is \(\sqrt{2}\approx1.41421\). Numerical methods return estimates; the tolerance controls how close the result is expected to be.
+
+## Limitations
+
+- Bisection requires a sign-changing bracket. It cannot find a root where the function only touches zero, such as \(f(x)=x^2\) at \(x=0\).
+- If a bracket contains multiple roots, bisection finds a root in the bracket but does not select a particular one.
+- Newton–Raphson and the secant method can diverge or approach a different root if the starting guesses are unsuitable.
+- Equations are parsed with SymPy. Only enter expressions you trust.
+- The notebook does not update automatically; rerun its plotting cells after each program run.
+
+## Roadmap
+
+- [x] Bisection
+- [ ] Newton–Raphson
+- [ ] Secant method
+- [ ] Compare all three methods on the same function
+- [ ] Find a bracket automatically when none is provided[ ] Find a bracket automatically when none is given
